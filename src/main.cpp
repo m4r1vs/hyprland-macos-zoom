@@ -241,8 +241,9 @@ void onRawAxis(IPointer::SAxisEvent event, Event::SCallbackInfo &info) {
     return;
   }
 
-  const Input::ModifierMask PRIMARY_MODIFIERS =
-      Input::HL_MODIFIER_SHIFT | Input::HL_MODIFIER_CTRL | Input::HL_MODIFIER_ALT | Input::HL_MODIFIER_META;
+  constexpr Input::ModifierMask PRIMARY_MODIFIERS =
+      Input::HL_MODIFIER_SHIFT | Input::HL_MODIFIER_CTRL |
+      Input::HL_MODIFIER_ALT | Input::HL_MODIFIER_META;
   const auto required = modifierMask(config.modifier->value());
   const auto active = g_pInputManager->getModsFromAllKBs() & PRIMARY_MODIFIERS;
   if (required == Input::HL_MODIFIER_NONE || active != required) {
@@ -452,14 +453,14 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   HyprlandAPI::addConfigValueV2(handle, config.momentum);
   HyprlandAPI::addConfigValueV2(handle, config.momentumDecay);
 
-  momentumTimer =
-      makeShared<CEventLoopTimer>(std::nullopt, onMomentumTick, nullptr);
-  g_pEventLoopManager->addTimer(momentumTimer);
-
   // Lua configurations use the Lua API. The dispatcher is for legacy configs.
   if (!HyprlandAPI::addLuaFunction(handle, "macos_zoom", "adjust", luaAdjust) &&
       !HyprlandAPI::addDispatcherV2(handle, "macos-zoom", adjustZoom))
     throw std::runtime_error("macos-zoom: failed to register zoom controls");
+
+  momentumTimer =
+      makeShared<CEventLoopTimer>(std::nullopt, onMomentumTick, nullptr);
+  g_pEventLoopManager->addTimer(momentumTimer);
 
   static auto axisListener = Event::bus()->m_events.input.mouse.axis.listen(
       [](IPointer::SAxisEvent event, Event::SCallbackInfo &info) {

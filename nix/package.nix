@@ -1,7 +1,6 @@
 {
   lib,
   mkHyprlandPlugin,
-  hyprland,
   cmake,
 }:
 mkHyprlandPlugin {
@@ -15,9 +14,6 @@ mkHyprlandPlugin {
     in
       !(builtins.elem name ["nix" "flake.nix" "flake.lock" "assets" "build"]);
   };
-
-  # Hyprland 0.55 has no State::monitorState(); fall back to g_pCompositor there
-  patches = lib.optional (lib.versionOlder hyprland.version "0.56") ./hyprland-0.55-compat.patch;
 
   nativeBuildInputs = [cmake];
   cmakeFlags = ["-DBUILD_TESTING=OFF"];
